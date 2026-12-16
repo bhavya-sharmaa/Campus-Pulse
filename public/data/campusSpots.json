@@ -1,0 +1,266 @@
+[
+  {
+    "id": "spot-1",
+    "rank": 1,
+    "mappingNo": 1,
+    "name": "Exploretorium",
+    "block": "Exploretorium Block",
+    "category": "academic",
+    "location": "Near Entrance Area",
+    "description": "A premium research, innovation, and exhibition space designed to display breakthrough projects, host seminars, and foster creative developments by Chitkara students.",
+    "emoji": "🧪",
+    "facilities": [
+      "Innovation Incubator",
+      "Exhibition Galleries",
+      "Colloquium Hall",
+      "High-Speed Wi-Fi"
+    ]
+  },
+  {
+    "id": "spot-2",
+    "rank": 2,
+    "mappingNo": 2,
+    "name": "Martin Luther Block",
+    "block": "Martin Luther Block",
+    "category": "academic",
+    "location": "Adjacent to Rockefeller Block",
+    "description": "An academic building block housing specialized engineering laboratories, lecture spaces, and academic department offices, located right next to the Rockefeller Block.",
+    "emoji": "🏢",
+    "facilities": [
+      "Specialized Labs",
+      "Lecture Rooms",
+      "Faculty Offices",
+      "Departmental Notice Board"
+    ]
+  },
+  {
+    "id": "spot-3",
+    "rank": 3,
+    "mappingNo": 2,
+    "name": "Square One",
+    "block": "Square One Plaza",
+    "category": "social",
+    "location": "Near Escoffier and Pythagoras Blocks",
+    "description": "The primary student food plaza and hangout zone, featuring numerous culinary brands, open-air seating, and central recreation.",
+    "emoji": "🍿",
+    "facilities": [
+      "Diverse Food Outlets",
+      "Open Seating Court",
+      "Recreational Lounges",
+      "Student Notice Board"
+    ]
+  },
+  {
+    "id": "spot-4",
+    "rank": 4,
+    "mappingNo": 2,
+    "name": "Boys Hostel",
+    "block": "Boys Hostel Block",
+    "category": "social",
+    "location": "Adjacent to Martin Luther Block",
+    "description": "Boys residential accommodation buildings, situated adjacent to the Martin Luther academic block.",
+    "emoji": "👨‍🎓",
+    "facilities": [
+      "Biometric Entries",
+      "Visitor Area",
+      "Security Checkpoint",
+      "Day Guard Room"
+    ]
+  },
+  {
+    "id": "spot-5",
+    "rank": 5,
+    "mappingNo": 4,
+    "name": "Central Library",
+    "block": "Fleming Block",
+    "category": "academic",
+    "location": "Inside Fleming Block Wing",
+    "description": "A massive multi-floor library space located inside the Fleming Block, providing quiet study zones, books, and reference research papers archives.",
+    "emoji": "📚",
+    "facilities": [
+      "Silent Reading Zones",
+      "E-Library Terminals",
+      "Daily News Journals",
+      "Discussion Chambers"
+    ]
+  },
+  {
+    "id": "spot-6",
+    "rank": 6,
+    "mappingNo": 8,
+    "name": "Dispensary",
+    "block": "Turing Block",
+    "category": "admin",
+    "location": "Inside Turing Block",
+    "description": "The campus medical center providing first-aid treatments, routine health checkups, emergency beds, and a basic medicine pharmacy.",
+    "emoji": "🏥",
+    "facilities": [
+      "Emergency Ward",
+      "24/7 Ambulance Service",
+      "First Aid Station",
+      "Qualified Doctor On Call"
+    ]
+  },
+  {
+    "id": "spot-7",
+    "rank": 7,
+    "mappingNo": 8,
+    "name": "Turing Block",
+    "block": "Turing Block",
+    "category": "academic",
+    "location": "Near De Morgan and Edison Blocks",
+    "description": "A dedicated building block for computer science engineering housing programming laboratories, server setups, and faculty rooms.",
+    "emoji": "💻",
+    "facilities": [
+      "Programming Laboratories",
+      "IT server clusters",
+      "Faculty Cubicles",
+      "High-speed internet"
+    ]
+  },
+  {
+    "id": "spot-8",
+    "rank": 8,
+    "mappingNo": 8,
+    "name": "Girls Hostel",
+    "block": "Girls Hostel Block",
+    "category": "social",
+    "location": "In Front of Pharmacy Block",
+    "description": "Girls residential accommodation halls, conveniently located directly in front of the campus Pharmacy Block.",
+    "emoji": "👩‍🎓",
+    "facilities": [
+      "Curfew Loggers",
+      "Visitor Lounge",
+      "24/7 Security Desk",
+      "Parcel Lockers"
+    ]
+  },
+  {
+    "id": "spot-9",
+    "rank": 9,
+    "mappingNo": 2,
+    "name": "Carnegie Hall",
+    "block": "Rockefeller Block",
+    "category": "academic",
+    "location": "Rockefeller Block, circle #2 on the guide map",
+    "description": "Hall listed at mapping no. 2 on the official guide map, located inside the Rockefeller Block.",
+    "emoji": "🏛️",
+    "facilities": [
+      "Seating Hall",
+      "Projector & Display",
+      "Wi-Fi Access"
+    ]
+  },
+  {
+    "id": "spot-10",
+    "rank": 10,
+    "mappingNo": 3,
+    "name": "Einstein Hall",
+    "block": "Galileo Block",
+    "category": "academic",
+    "location": "Galileo Block, circle #3 on the guide map",
+    "description": "Hall listed at mapping no. 3 on the official guide map, located inside the Galileo Block.",
+    "emoji": "🔭",
+    "facilities": [
+      "Seating Hall",
+      "Projector & Display",
+      "Wi-Fi Access"
+    ]
+  },
+  {
+    "id": "spot-11",
+    "rank": 11,
+    "mappingNo": 4,
+    "name": "Maslow Hall",
+    "block": "Fleming Block (4th Floor)",
+    "category": "academic",
+    "location": "Fleming Block, 4th floor, circle #4",
+    "description": "Hall on the 4th floor of the Fleming Block, listed at mapping no. 4 on the guide map.",
+    "emoji": "🧠",
+    "facilities": [
+      "Seating Hall",
+      "Projector & Display",
+      "Wi-Fi Access"
+    ]
+  },
+  {
+    "id": "spot-12",
+    "rank": 12,
+    "mappingNo": 5,
+    "name": "Pulitzer Hall",
+    "block": "Picasso Block",
+    "category": "academic",
+    "location": "Picasso Block, circle #5 on the guide map",
+    "description": "Hall listed at mapping no. 5 on the official guide map, located inside the Picasso Block.",
+    "emoji": "📰",
+    "facilities": [
+      "Seating Hall",
+      "Projector & Display",
+      "Wi-Fi Access"
+    ]
+  },
+  {
+    "id": "spot-13",
+    "rank": 13,
+    "mappingNo": 6,
+    "name": "LH1",
+    "block": "Picasso Block",
+    "category": "academic",
+    "location": "Picasso Block, circle #6 on the guide map",
+    "description": "Lecture Hall 1 inside the Picasso Block, listed at mapping no. 6 on the guide map.",
+    "emoji": "🎓",
+    "facilities": [
+      "Lecture Seating",
+      "Projector & Display",
+      "Wi-Fi Access"
+    ]
+  },
+  {
+    "id": "spot-14",
+    "rank": 14,
+    "mappingNo": 7,
+    "name": "Moot Court",
+    "block": "Fleming Block (Law Building)",
+    "category": "academic",
+    "location": "Fleming Block, Law Building, circle #7",
+    "description": "Moot court inside the Law Building of the Fleming Block, listed at mapping no. 7 on the guide map.",
+    "emoji": "⚖️",
+    "facilities": [
+      "Mock Trial Hall",
+      "Seating Gallery",
+      "Wi-Fi Access"
+    ]
+  },
+  {
+    "id": "spot-15",
+    "rank": 15,
+    "mappingNo": 8,
+    "name": "Pierre Hall",
+    "block": "Le Corbusier Block",
+    "category": "academic",
+    "location": "Le Corbusier Block, circle #8 on the guide map",
+    "description": "Hall listed at mapping no. 8 on the official guide map, located inside the Le Corbusier Block.",
+    "emoji": "🏗️",
+    "facilities": [
+      "Seating Hall",
+      "Projector & Display",
+      "Wi-Fi Access"
+    ]
+  },
+  {
+    "id": "spot-16",
+    "rank": 16,
+    "mappingNo": 9,
+    "name": "FETA Lab",
+    "block": "Tesla Block",
+    "category": "academic",
+    "location": "Tesla Block, circle #9 on the guide map",
+    "description": "FETA Lab inside the Tesla Block, listed at mapping no. 9 on the official guide map.",
+    "emoji": "⚙️",
+    "facilities": [
+      "Lab Workstations",
+      "Project Area",
+      "Wi-Fi Access"
+    ]
+  }
+]
