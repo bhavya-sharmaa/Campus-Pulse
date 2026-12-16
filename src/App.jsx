@@ -12,10 +12,6 @@ const LoginSection = lazy(() => import('./components/LoginSection'));
 const DashboardSection = lazy(() => import('./components/DashboardSection'));
 const MapSection = lazy(() => import('./components/MapSection'));
 const GuideMapSection = lazy(() => import('./components/GuideMapSection'));
-const GuideMapCanvas = lazy(() => import('./components/GuideMapCanvas'));
-const ExploreNearby = lazy(() => import('./components/ExploreNearby'));
-const SpotDetailPage = lazy(() => import('./components/SpotDetailPage'));
-const SavedPlacesPage = lazy(() => import('./components/SavedPlacesPage'));
 const ScheduleSection = lazy(() => import('./components/ScheduleSection'));
 const ContactsSection = lazy(() => import('./components/ContactsSection'));
 const StudentInquiryForm = lazy(() => import('./components/StudentInquiryForm'));
@@ -235,17 +231,27 @@ export default function App() {
                       />
                     }
                   />
-                  {/* Map section routes */}
                   <Route
                     path="/directory"
-                    element={<MapSection searchQuery={searchQuery} setSearchQuery={setSearchQuery} />}
+                    element={
+                      <MapSection searchQuery={searchQuery} defaultTab="directory" />
+                    }
                   />
-                  <Route path="/directory/:spotId" element={<SpotDetailPage />} />
-                  <Route path="/saved" element={<SavedPlacesPage />} />
-                  <Route element={<GuideMapSection />}>
-                    <Route path="/guidemap" element={<GuideMapCanvas />} />
-                    <Route path="/explore" element={<ExploreNearby />} />
-                  </Route>
+                  <Route
+                    path="/explore"
+                    element={
+                      <MapSection searchQuery={searchQuery} defaultTab="explore" />
+                    }
+                  />
+                  <Route
+                    path="/guidemap"
+                    element={
+                      <GuideMapSection
+                        setActiveTab={setActiveTab}
+                        setSearchQuery={setSearchQuery}
+                      />
+                    }
+                  />
                   <Route path="/schedule" element={<ScheduleSection />} />
                   <Route
                     path="/contacts"

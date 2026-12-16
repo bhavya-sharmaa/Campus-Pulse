@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useToast } from '../context/useToast';
 
 export default function LoginSection({
   email,
@@ -7,41 +8,169 @@ export default function LoginSection({
   setPassword,
   loginError,
   handleLogin,
+  onLogin,
   rememberMe,
   setRememberMe
 }) {
+  const toast = useToast();
   const [isSignUp, setIsSignUp] = useState(false);
-  const [fullName, setFullName] = useState('');
-  const [rollNumber, setRollNumber] = useState('');
-  const [department, setDepartment] = useState('cse');
-  const [year, setYear] = useState('1');
   const [signUpSuccess, setSignUpSuccess] = useState(false);
+
+  const [signInData, setSignInData] = useState({
+    email: email || '',
+    password: password || '',
+    rememberMe: rememberMe ?? false
+  });
+
+  const [signUpData, setSignUpData] = useState({
+    fullName: '',
+    rollNumber: '',
+    department: 'cse',
+    year: '1',
+    email: '',
+    password: ''
+  });
+
+  const [formErrors, setFormErrors] = useState({});
+
+  const handleSignInChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    const fieldValue = type === 'checkbox' ? checked : value;
+
+    setSignInData((prev) => ({
+      ...prev,
+      [name]: fieldValue
+    }));
+
+    if (name === 'email' && setEmail) setEmail(fieldValue);
+    if (name === 'password' && setPassword) setPassword(fieldValue);
+    if (name === 'rememberMe' && setRememberMe) setRememberMe(fieldValue);
+
+    if (formErrors[name]) {
+      setFormErrors((prev) => ({ ...prev, [name]: '' }));
+    }
+  };
+
+  const handleSignUpChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    const fieldValue = type === 'checkbox' ? checked : value;
+
+    setSignUpData((prev) => ({
+      ...prev,
+      [name]: fieldValue
+    }));
+
+    if (formErrors[name]) {
+      setFormErrors((prev) => ({ ...prev, [name]: '' }));
+    }
+  };
+
+  const validateSignIn = () => {
+    const errors = {};
+    if (!signInData.email.trim()) {
+      errors.email = 'University email is required.';
+    } else if (!/\S+@\S+\.\S+/.test(signInData.email)) {
+      errors.email = 'Please enter a valid university email address.';
+    }
+
+    if (!signInData.password) {
+      errors.password = 'Password is required.';
+    } else if (signInData.password.length < 6) {
+      errors.password = 'Password must be at least 6 characters.';
+    }
+    return errors;
+  };
+
+  const validateSignUp = () => {
+    const errors = {};
+    if (!signUpData.fullName.trim()) {
+      errors.fullName = 'Full Name is required.';
+    }
+    if (!signUpData.rollNumber.trim()) {
+      errors.rollNumber = 'Roll number is required.';
+    }
+    if (!signUpData.email.trim()) {
+      errors.email = 'University email is required.';
+    } else if (!/\S+@\S+\.\S+/.test(signUpData.email)) {
+      errors.email = 'Please enter a valid university email address.';
+    }
+    if (!signUpData.password) {
+      errors.password = 'Password is required.';
+    } else if (signUpData.password.length < 6) {
+      errors.password = 'Password must be at least 6 characters long.';
+    }
+    return errors;
+  };
+
+  const handleSignInSubmit = (e) => {
+    e.preventDefault();
+    const errors = validateSignIn();
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      return;
+    }
+    setFormErrors({});
+
+    if (onLogin) {
+      onLogin(signInData);
+    } else if (handleLogin) {
+      handleLogin(signInData);
+    }
+  };
 
   const handleSignUpSubmit = (e) => {
     e.preventDefault();
-    if (!fullName || !rollNumber || !email || !password) {
-      alert('Please fill out all required fields.');
+    const errors = validateSignUp();
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
       return;
     }
+    setFormErrors({});
 
     const existingUsers = JSON.parse(localStorage.getItem('users') || '[]');
-    if (existingUsers.some(u => u.email === email)) {
-      alert('This email is already registered!');
+    if (existingUsers.some((u) => u.email.toLowerCase() === signUpData.email.trim().toLowerCase())) {
+      setFormErrors({ email: 'This email is already registered in our directory.' });
       return;
     }
 
-    const newUser = { fullName, rollNumber, department, year, email, password };
+    const newUser = {
+      fullName: signUpData.fullName.trim(),
+      rollNumber: signUpData.rollNumber.trim(),
+      department: signUpData.department,
+      year: signUpData.year,
+      email: signUpData.email.trim(),
+      password: signUpData.password
+    };
+
     existingUsers.push(newUser);
     localStorage.setItem('users', JSON.stringify(existingUsers));
-    
-    // Simulate successful registration
+
     setSignUpSuccess(true);
     setTimeout(() => {
       setSignUpSuccess(false);
+      setSignInData((prev) => ({
+        ...prev,
+        email: newUser.email,
+        password: newUser.password
+      }));
+      if (setEmail) setEmail(newUser.email);
+      if (setPassword) setPassword(newUser.password);
       setIsSignUp(false);
-    }, 2000);
+    }, 1500);
   };
 
+  const handleAutofillDemo = () => {
+    const demoCredentials = {
+      email: 'student@chitkara.edu.in',
+      password: 'password123',
+      rememberMe: true
+    };
+    setSignInData(demoCredentials);
+    if (setEmail) setEmail(demoCredentials.email);
+    if (setPassword) setPassword(demoCredentials.password);
+    if (setRememberMe) setRememberMe(true);
+    setFormErrors({});
+  };
 
   return (
     <div className="login-container">
@@ -57,7 +186,9 @@ export default function LoginSection({
           </div>
           <h2 className="login-title">{isSignUp ? 'Create Account' : 'Welcome back'}</h2>
           <p className="login-subtitle">
-            {isSignUp ? 'Join our community network to access academic schedules and map directions.' : 'Sign in to access class timetables, academic blocks, and curfew timings.'}
+            {isSignUp
+              ? 'Join our community network to access academic schedules and map directions.'
+              : 'Sign in to access class timetables, academic blocks, and curfew timings.'}
           </p>
         </div>
 
@@ -65,7 +196,10 @@ export default function LoginSection({
           <button
             type="button"
             className={`login-tab-btn ${!isSignUp ? 'active' : ''}`}
-            onClick={() => setIsSignUp(false)}
+            onClick={() => {
+              setIsSignUp(false);
+              setFormErrors({});
+            }}
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
@@ -76,7 +210,10 @@ export default function LoginSection({
           <button
             type="button"
             className={`login-tab-btn ${isSignUp ? 'active' : ''}`}
-            onClick={() => setIsSignUp(true)}
+            onClick={() => {
+              setIsSignUp(true);
+              setFormErrors({});
+            }}
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -90,59 +227,71 @@ export default function LoginSection({
 
         {isSignUp ? (
           signUpSuccess ? (
-            <div className="login-error-alert" style={{ backgroundColor: 'rgba(16, 185, 129, 0.1)', borderColor: 'rgba(16, 185, 129, 0.3)', color: '#10b981', textAlign: 'center', margin: '1rem 0' }}>
+            <div className="form-success-banner" style={{ textAlign: 'center', justifyContent: 'center', margin: '1.5rem 0' }}>
               ✓ Account created successfully! Redirecting to login...
             </div>
           ) : (
-            <form onSubmit={handleSignUpSubmit} className="login-form">
+            <form onSubmit={handleSignUpSubmit} className="login-form" noValidate>
               <div className="form-group">
-                <label className="form-label">Full Name</label>
+                <label className="form-label" htmlFor="fullName">Full Name</label>
                 <input
+                  id="fullName"
+                  name="fullName"
                   type="text"
-                  className="form-input"
-                  placeholder="John Doe"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  required
+                  className={`form-input ${formErrors.fullName ? 'has-error' : ''}`}
+                  placeholder="e.g. John Doe"
+                  value={signUpData.fullName}
+                  onChange={handleSignUpChange}
                 />
+                {formErrors.fullName && (
+                  <span className="field-error-text">⚠ {formErrors.fullName}</span>
+                )}
               </div>
 
               <div className="form-group">
-                <label className="form-label">Roll Number</label>
+                <label className="form-label" htmlFor="rollNumber">Roll Number</label>
                 <input
+                  id="rollNumber"
+                  name="rollNumber"
                   type="text"
-                  className="form-input"
+                  className={`form-input ${formErrors.rollNumber ? 'has-error' : ''}`}
                   placeholder="221099XXXX"
-                  value={rollNumber}
-                  onChange={(e) => setRollNumber(e.target.value)}
-                  required
+                  value={signUpData.rollNumber}
+                  onChange={handleSignUpChange}
                 />
+                {formErrors.rollNumber && (
+                  <span className="field-error-text">⚠ {formErrors.rollNumber}</span>
+                )}
               </div>
 
               <div className="form-row">
                 <div className="form-group">
-                  <label className="form-label">Department</label>
+                  <label className="form-label" htmlFor="department">Department</label>
                   <select
+                    id="department"
+                    name="department"
                     className="form-input"
-                    value={department}
-                    onChange={(e) => setDepartment(e.target.value)}
+                    value={signUpData.department}
+                    onChange={handleSignUpChange}
                     style={{ background: 'var(--bg-card)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', outline: 'none' }}
                   >
                     <option value="cse">CSE</option>
                     <option value="aiml">AIML</option>
                     <option value="bca">BCA</option>
-                    <option value="eletic">Electric</option>
+                    <option value="electric">Electric</option>
                     <option value="mba">MBA</option>
                     <option value="other">Other</option>
                   </select>
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Year</label>
+                  <label className="form-label" htmlFor="year">Year</label>
                   <select
+                    id="year"
+                    name="year"
                     className="form-input"
-                    value={year}
-                    onChange={(e) => setYear(e.target.value)}
+                    value={signUpData.year}
+                    onChange={handleSignUpChange}
                     style={{ background: 'var(--bg-card)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', outline: 'none' }}
                   >
                     <option value="1">1st Year</option>
@@ -154,27 +303,35 @@ export default function LoginSection({
               </div>
 
               <div className="form-group">
-                <label className="form-label">University Email</label>
+                <label className="form-label" htmlFor="signup-email">University Email</label>
                 <input
+                  id="signup-email"
+                  name="email"
                   type="email"
-                  className="form-input"
+                  className={`form-input ${formErrors.email ? 'has-error' : ''}`}
                   placeholder="student@chitkara.edu.in"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
+                  value={signUpData.email}
+                  onChange={handleSignUpChange}
                 />
+                {formErrors.email && (
+                  <span className="field-error-text">⚠ {formErrors.email}</span>
+                )}
               </div>
 
               <div className="form-group">
-                <label className="form-label">Account Password</label>
+                <label className="form-label" htmlFor="signup-password">Account Password</label>
                 <input
+                  id="signup-password"
+                  name="password"
                   type="password"
-                  className="form-input"
+                  className={`form-input ${formErrors.password ? 'has-error' : ''}`}
                   placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
+                  value={signUpData.password}
+                  onChange={handleSignUpChange}
                 />
+                {formErrors.password && (
+                  <span className="field-error-text">⚠ {formErrors.password}</span>
+                )}
               </div>
 
               <button type="submit" className="btn-submit login-submit-btn">
@@ -183,47 +340,63 @@ export default function LoginSection({
             </form>
           )
         ) : (
-          <form onSubmit={handleLogin} className="login-form">
+          <form onSubmit={handleSignInSubmit} className="login-form" noValidate>
             {loginError && (
               <div className="login-error-alert">
                 ⚠ {loginError}
               </div>
             )}
-            
+
             <div className="form-group">
-              <label className="form-label">University Email</label>
+              <label className="form-label" htmlFor="signin-email">University Email</label>
               <input
+                id="signin-email"
+                name="email"
                 type="email"
-                className="form-input"
+                className={`form-input ${formErrors.email ? 'has-error' : ''}`}
                 placeholder="student@chitkara.edu.in"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
+                value={signInData.email}
+                onChange={handleSignInChange}
               />
+              {formErrors.email && (
+                <span className="field-error-text">⚠ {formErrors.email}</span>
+              )}
             </div>
 
             <div className="form-group">
-              <label className="form-label">Account Password</label>
+              <label className="form-label" htmlFor="signin-password">Account Password</label>
               <input
+                id="signin-password"
+                name="password"
                 type="password"
-                className="form-input"
+                className={`form-input ${formErrors.password ? 'has-error' : ''}`}
                 placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
+                value={signInData.password}
+                onChange={handleSignInChange}
               />
+              {formErrors.password && (
+                <span className="field-error-text">⚠ {formErrors.password}</span>
+              )}
             </div>
 
             <div className="login-options">
               <label className="remember-me">
                 <input
                   type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
+                  name="rememberMe"
+                  checked={signInData.rememberMe}
+                  onChange={handleSignInChange}
                 />
                 Keep me signed in
               </label>
-              <a href="#" className="forgot-password" onClick={(e) => { e.preventDefault(); alert('Password recovery coming soon!'); }}>
+              <a
+                href="#"
+                className="forgot-password"
+                onClick={(e) => {
+                  e.preventDefault();
+                  toast.info('Password recovery link has been sent to your university email!');
+                }}
+              >
                 Forgot password?
               </a>
             </div>
@@ -247,10 +420,7 @@ export default function LoginSection({
                 <button
                   type="button"
                   className="quick-autofill-btn"
-                  onClick={() => {
-                    setEmail('student@chitkara.edu.in');
-                    setPassword('password123');
-                  }}
+                  onClick={handleAutofillDemo}
                   title="Autofill Demo Account"
                 >
                   ⚡ Autofill

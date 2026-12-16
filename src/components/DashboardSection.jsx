@@ -1,30 +1,49 @@
-import { useState, useMemo } from 'react';
-import { DEPARTMENTS, CATEGORIES, POPULAR_TAGS, CATEGORY_META } from './departmentsData';
+import React, { useState, useMemo, useCallback } from 'react';
+import { DEPARTMENTS, CATEGORIES, POPULAR_TAGS } from './departmentsData';
+import DashboardStatsGrid from './dashboard/DashboardStatsGrid';
+import CampusNoticeCard from './dashboard/CampusNoticeCard';
+import DeptCard from './dashboard/DeptCard';
+import { ENV } from '../config/env';
+
+const CAMPUS_NOTICES = [
+  'Final semester examination schedules are out. Check admin boards.',
+  'Library access timings extended till midnight for study week.',
+  'Curfew lock timings are strictly monitored at Boys and Girls Hostel gates.',
+];
+
+const QUICK_TIPS = [
+  'Toggle the theme button at the top-right for late-night study sessions.',
+  'Mark classes as complete on your schedule to keep track of attendance.',
+  'Use the search bar on the Map directory page to filter key locations immediately.',
+];
 
 export default function DashboardSection({ setActiveTab, currentUser, onRoute }) {
   return (
     <div className="dashboard-wrapper">
       <div className="section-header">
-        <h2 className="section-title">Welcome to CampusPulse</h2>
-        <p className="section-subtitle">Your central hub for class timetables, campus gates, and academic blocks.</p>
+        <h2 className="section-title">Welcome to {ENV.APP_NAME}</h2>
+        <p className="section-subtitle">
+          Your central hub for class timetables, campus gates, and academic blocks.
+        </p>
       </div>
 
-      {/* Quick Hero */}
       <div className="glass-card dashboard-hero-card">
         <h3 className="dashboard-hero-title">
           Hey there, {currentUser ? currentUser.fullName : 'Student'}! 👋
         </h3>
         <p className="dashboard-hero-desc">
-          CampusPulse helps you manage your weekly study sessions and navigate the campus. Track your AIML-3-G9 classes, customize schedules, view operational details of libraries and dispensaries, or check hostel gate curfew timings.
+          {ENV.APP_NAME} helps you manage your weekly study sessions and navigate the campus. Track your {ENV.CLASS_GROUP} classes, customize schedules, view operational details of libraries and dispensaries, or check hostel gate curfew timings.
         </p>
         <div className="dashboard-hero-actions">
           <button
+            type="button"
             className="btn-submit btn-submit-hero"
             onClick={() => setActiveTab('directory')}
           >
-            Explore Locations 🗂️
+            Campus Directory 🗂️
           </button>
           <button
+            type="button"
             className="contact-action-btn btn-secondary-hero"
             onClick={() => setActiveTab('schedule')}
           >
@@ -33,89 +52,45 @@ export default function DashboardSection({ setActiveTab, currentUser, onRoute })
         </div>
       </div>
 
-      {/* Stats Grid */}
-      <div className="dashboard-grid">
-        <div className="glass-card stat-card" onClick={() => setActiveTab('schedule')}>
-          <div className="stat-icon">🎓</div>
-          <div className="stat-info">
-            <h3>AIML-3-G9</h3>
-            <p>Active Class Group</p>
-          </div>
-        </div>
+      <DashboardStatsGrid onNavigateTab={setActiveTab} />
 
-        <div className="glass-card stat-card" onClick={() => setActiveTab('directory')}>
-          <div className="stat-icon stat-icon-secondary">🗂️</div>
-          <div className="stat-info">
-            <h3>8 Locations</h3>
-            <p>Key Campus Spots Mapped</p>
-          </div>
-        </div>
-
-        <div className="glass-card stat-card" onClick={() => setActiveTab('contacts')}>
-          <div className="stat-icon stat-icon-accent">📞</div>
-          <div className="stat-info">
-            <h3>5 Contacts</h3>
-            <p>Emergency Lines Active</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Shortcuts layout */}
       <div className="dashboard-shortcuts-grid">
-        <div className="glass-card">
-          <h3 className="dashboard-shortcut-title">📌 Campus Notice</h3>
-          <ul className="dashboard-shortcut-list">
-            <li>Final semester examination schedules are out. Check admin boards.</li>
-            <li>Library access timings extended till midnight for study week.</li>
-            <li>Curfew lock timings are strictly monitored at Boys and Girls Hostel gates.</li>
-          </ul>
-        </div>
-
-        <div className="glass-card">
-          <h3 className="dashboard-shortcut-title">💡 Quick Tips</h3>
-          <ul className="dashboard-shortcut-list">
-            <li>Toggle the theme button at the top-right for late-night study sessions.</li>
-            <li>Mark classes as complete on your schedule to keep track of attendance.</li>
-            <li>Use the search bar on the Map directory page to filter key locations immediately.</li>
-          </ul>
-        </div>
+        <CampusNoticeCard title="📌 Campus Notice" items={CAMPUS_NOTICES} />
+        <CampusNoticeCard title="💡 Quick Tips" items={QUICK_TIPS} />
       </div>
 
-      {/* ── University Directory Section ── */}
       <UniversityDirectory onRoute={onRoute} />
     </div>
   );
 }
 
-
-
 function UniversityDirectory({ onRoute }) {
-  const [search, setSearch]       = useState('');
-  const [category, setCategory]   = useState('all');
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('all');
   const [activeTag, setActiveTag] = useState(null);
 
   const filtered = useMemo(() => {
-    return DEPARTMENTS.filter(d => {
-      const matchCat  = category === 'all' || d.category === category;
-      const matchTag  = !activeTag  || d.tags.includes(activeTag);
-      const q         = search.toLowerCase();
-      const matchSearch = !q
-        || d.name.toLowerCase().includes(q)
-        || d.building.toLowerCase().includes(q)
-        || d.dean.toLowerCase().includes(q)
-        || d.description.toLowerCase().includes(q);
+    const q = search.trim().toLowerCase();
+    return DEPARTMENTS.filter((d) => {
+      const matchCat = category === 'all' || d.category === category;
+      const matchTag = !activeTag || d.tags.includes(activeTag);
+      const matchSearch =
+        !q ||
+        d.name.toLowerCase().includes(q) ||
+        d.building.toLowerCase().includes(q) ||
+        d.dean.toLowerCase().includes(q) ||
+        d.description.toLowerCase().includes(q);
       return matchCat && matchTag && matchSearch;
     });
   }, [search, category, activeTag]);
 
-  const handleTagClick = (tag) => {
-    setActiveTag(prev => prev === tag ? null : tag);
+  const handleTagClick = useCallback((tag) => {
+    setActiveTag((prev) => (prev === tag ? null : tag));
     setCategory('all');
-  };
+  }, []);
 
   return (
     <section className="ud-section">
-      {/* Header */}
       <div className="ud-header">
         <p className="ud-eyebrow">UNIVERSITY DIRECTORY</p>
         <h2 className="ud-title">Campus Departments &amp; Facilities</h2>
@@ -124,41 +99,57 @@ function UniversityDirectory({ onRoute }) {
         </p>
       </div>
 
-      {/* Search + Filter Row */}
       <div className="ud-controls">
         <div className="ud-search-box">
-          <span className="ud-search-icon">🔍</span>
+          <span className="ud-search-icon" aria-hidden="true">🔍</span>
           <input
             className="ud-search-input"
             type="text"
+            aria-label="Search departments"
             placeholder="Search by department name, building, dean, or keywords..."
             value={search}
-            onChange={e => { setSearch(e.target.value); setActiveTag(null); }}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setActiveTag(null);
+            }}
           />
           {search && (
-            <button className="ud-clear-btn" onClick={() => setSearch('')}>✕</button>
+            <button
+              type="button"
+              className="ud-clear-btn"
+              onClick={() => setSearch('')}
+              aria-label="Clear department search"
+            >
+              ✕
+            </button>
           )}
         </div>
         <div className="ud-select-wrapper">
           <select
             className="ud-category-select"
+            aria-label="Filter departments by category"
             value={category}
-            onChange={e => { setCategory(e.target.value); setActiveTag(null); }}
+            onChange={(e) => {
+              setCategory(e.target.value);
+              setActiveTag(null);
+            }}
           >
-            {CATEGORIES.map(c => (
-              <option key={c.value} value={c.value}>{c.label}</option>
+            {CATEGORIES.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
             ))}
           </select>
-          <span className="ud-select-arrow">▾</span>
+          <span className="ud-select-arrow" aria-hidden="true">▾</span>
         </div>
       </div>
 
-      {/* Popular Tag Chips */}
       <div className="ud-tags-row">
         <span className="ud-tags-label">⚡ Popular:</span>
-        {POPULAR_TAGS.map(tag => (
+        {POPULAR_TAGS.map((tag) => (
           <button
             key={tag}
+            type="button"
             className={`ud-tag-chip${activeTag === tag ? ' ud-tag-chip--active' : ''}`}
             onClick={() => handleTagClick(tag)}
           >
@@ -167,58 +158,18 @@ function UniversityDirectory({ onRoute }) {
         ))}
       </div>
 
-      {/* Cards Grid */}
       {filtered.length === 0 ? (
         <div className="ud-empty">
-          <span>🔎</span>
+          <span aria-hidden="true">🔎</span>
           <p>No departments match your search. Try a different keyword or category.</p>
         </div>
       ) : (
         <div className="ud-cards-grid">
-          {filtered.map(dept => (
+          {filtered.map((dept) => (
             <DeptCard key={dept.id} dept={dept} onRoute={onRoute} />
           ))}
         </div>
       )}
     </section>
-  );
-}
-
-function DeptCard({ dept, onRoute }) {
-  const meta = CATEGORY_META[dept.category] || CATEGORY_META.academic;
-  return (
-    <div className="ud-dept-card glass-card">
-      {/* Category Badge */}
-      <div className="ud-card-header">
-        <span
-          className="ud-category-badge"
-          style={{ background: meta.bg, color: meta.color }}
-        >
-          {meta.label}
-        </span>
-        <button className="ud-info-btn" title="More info">ℹ️</button>
-      </div>
-
-      {/* Dept Name */}
-      <h3 className="ud-dept-name">{dept.name}</h3>
-
-      {/* Location */}
-      <p className="ud-dept-location">
-        <span className="ud-loc-icon">📍</span>
-        <strong>{dept.building}</strong>
-        {dept.floors && <span className="ud-loc-floor"> • {dept.floors}</span>}
-      </p>
-
-      {/* Description */}
-      <p className="ud-dept-desc">{dept.description}</p>
-
-      {/* Footer: Dean + Route */}
-      <div className="ud-card-footer">
-        <span className="ud-dean-name">{dept.dean}</span>
-        <button className="ud-route-btn" onClick={() => onRoute && onRoute(dept.building)}>
-          <span>✈</span> Route
-        </button>
-      </div>
-    </div>
   );
 }
